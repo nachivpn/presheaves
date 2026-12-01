@@ -11,7 +11,7 @@ open import Categories.Category
 
 open import Data.Product using (_,_ ; proj₁ ; proj₂) renaming (_×_ to _‵×_) public
 
-open import Categories.Monad public
+open import Categories.Monad hiding (id) public
 open import Categories.Monad.Strong public
 
 Category = LCategory 0ℓ 0ℓ 0ℓ

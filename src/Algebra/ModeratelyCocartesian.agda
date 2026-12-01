@@ -1,3 +1,5 @@
+{-# OPTIONS --safe --without-K #-}
+
 open import Algebra.Lib
 
 module Algebra.ModeratelyCocartesian {𝒞 : Category} (T : Monad 𝒞) (cocartesian : Cocartesian 𝒞)  where
@@ -24,10 +26,27 @@ module _ (X Y : Algebra) where
 
 module _ {X : Algebra} where
   private
-    module X = Algebra X
+    module X = Algebra X ; ∣X∣ = X.A
 
   ¡̃ : (⊥̃ ⇒̃ X)
   ¡̃ = plain (X.action ∘ T₁ ¡)
+
+  ¡̃-isHom : isHom {⊥̃} {X} ¡̃
+  ¡̃-isHom = let open 𝒞.HomReasoning in begin
+    (X.action ∘ T₁ ¡) ∘ join ⊥
+      ≈⟨ assoc ⟩
+    X.action ∘ T₁ ¡ ∘ join ⊥
+      ≈⟨ ∘-resp-≈ʳ (join-nat˘ ¡) ⟩
+    X.action ∘ join ∣X∣ ∘ T₁ (T₁ ¡)
+      ≈⟨ sym-assoc ⟩
+    (X.action ∘ join ∣X∣) ∘ T₁ (T₁ ¡)
+      ≈˘⟨ ∘-resp-≈ˡ X.commute ⟩
+    (X.action ∘ T₁ X.action) ∘ T₁ (T₁ ¡)
+      ≈⟨ assoc ⟩
+    X.action ∘ (T₁ X.action ∘ T₁ (T₁ ¡))
+      ≈˘⟨ ∘-resp-≈ʳ (T₁-pres-∘) ⟩
+    X.action ∘ T₁ (X.action ∘ T₁ ¡)
+      ∎
 
 -- (weak) eta rule for the empty type
 η̃₀ : id∼ {⊥̃} ≈̃ ¡̃ {⊥̃}
@@ -60,8 +79,78 @@ module _ {X Y : Algebra} where
     [_,_]∼ : X ⇒̃ Z → Y ⇒̃ Z → X +̃ Y ⇒̃ Z
     [ f , g ]∼ = plain (Z.action ∘ T₁ [ f .arr , g .arr ])
 
+    []∼-cong₂ : {f f' : X ⇒̃ Z} {g g' : Y ⇒̃ Z}
+      → f ≈̃ f' → g ≈̃ g'
+      → [ f , g ]∼ ≈̃ [ f' , g' ]∼
+    []∼-cong₂ f≈f' g≈g' = ∘-resp-≈ʳ (T₁-resp-≈ ([]-cong₂ f≈f' g≈g'))
+
+
+    module _ (f : X ⇒̃ Z) (g : Y ⇒̃ Z) where
+
+      private
+        ∣f∣ = f .arr ; ∣g∣ = g .arr
+
+      β₊₁ : [ f , g ]∼ ∘̃ ĩ₁ ≈̃ f
+      β₊₁ = let open 𝒞.HomReasoning in begin
+        (Z.action ∘ T₁ [ ∣f∣ , ∣g∣ ]) ∘ point (∣X∣ + ∣Y∣) ∘ i₁
+          ≈⟨ assoc ⟩
+        Z.action ∘ (T₁ [ ∣f∣ , ∣g∣ ] ∘ point (∣X∣ + ∣Y∣) ∘ i₁)
+          ≈⟨ ∘-resp-≈ʳ sym-assoc ⟩
+        Z.action ∘ (T₁ [ ∣f∣ , ∣g∣ ] ∘ point (∣X∣ + ∣Y∣)) ∘ i₁
+          -- naturality of point
+          ≈⟨ ∘-resp-≈ʳ (∘-resp-≈ˡ (point-nat˘ _) ) ⟩
+        Z.action ∘ (point ∣Z∣ ∘ [ ∣f∣ , ∣g∣ ]) ∘ i₁
+          ≈⟨ ∘-resp-≈ʳ assoc ⟩
+        Z.action ∘ point ∣Z∣ ∘ [ ∣f∣ , ∣g∣ ] ∘ i₁
+          ≈⟨ sym-assoc ⟩
+        (Z.action ∘ point ∣Z∣) ∘ ([ ∣f∣ , ∣g∣ ] ∘ i₁)
+          -- the step for reduction
+          ≈⟨ ∘-resp-≈ Z.identity inject₁ ⟩
+        id ∘ ∣f∣
+          ≈⟨ identityˡ ⟩
+        ∣f∣
+          ∎
+
+      β₊₂ : [ f , g ]∼ ∘̃ ĩ₂ ≈̃ g
+      β₊₂ = let open 𝒞.HomReasoning in begin
+        (Z.action ∘ T₁ [ ∣f∣ , ∣g∣ ]) ∘ point (∣X∣ + ∣Y∣) ∘ i₂
+          ≈⟨ assoc ⟩
+        Z.action ∘ (T₁ [ ∣f∣ , ∣g∣ ] ∘ point (∣X∣ + ∣Y∣) ∘ i₂)
+          ≈⟨ ∘-resp-≈ʳ sym-assoc ⟩
+        Z.action ∘ (T₁ [ ∣f∣ , ∣g∣ ] ∘ point (∣X∣ + ∣Y∣)) ∘ i₂
+          -- naturality of point
+          ≈⟨ ∘-resp-≈ʳ (∘-resp-≈ˡ (point-nat˘ _) ) ⟩
+        Z.action ∘ (point ∣Z∣ ∘ [ ∣f∣ , ∣g∣ ]) ∘ i₂
+          ≈⟨ ∘-resp-≈ʳ assoc ⟩
+        Z.action ∘ point ∣Z∣ ∘ [ ∣f∣ , ∣g∣ ] ∘ i₂
+          ≈⟨ sym-assoc ⟩
+        (Z.action ∘ point ∣Z∣) ∘ ([ ∣f∣ , ∣g∣ ] ∘ i₂)
+          -- the step for reduction
+          ≈⟨ ∘-resp-≈ Z.identity inject₂ ⟩
+        id ∘ ∣g∣
+          ≈⟨ identityˡ ⟩
+        ∣g∣
+          ∎
+
+      [_,_]∼-isHom : isHom [ f , g ]∼
+      [_,_]∼-isHom = let open 𝒞.HomReasoning in begin
+        (Z.action ∘ T₁ [ ∣f∣ , ∣g∣ ]) ∘ join (∣X∣ + ∣Y∣)
+          ≈⟨ assoc ⟩
+        Z.action ∘ T₁ [ ∣f∣ , ∣g∣ ] ∘ join (∣X∣ + ∣Y∣)
+          ≈⟨ ∘-resp-≈ʳ (join-nat˘ [ ∣f∣ , ∣g∣ ]) ⟩
+        Z.action ∘ join ∣Z∣ ∘ T₁ (T₁ [ ∣f∣ , ∣g∣ ])
+          ≈⟨ sym-assoc ⟩
+        (Z.action ∘ join ∣Z∣) ∘ T₁ (T₁ [ ∣f∣ , ∣g∣ ])
+          ≈˘⟨ ∘-resp-≈ˡ Z.commute ⟩
+        (Z.action ∘ T₁ Z.action) ∘ T₁ (T₁ [ ∣f∣ , ∣g∣ ])
+          ≈⟨ assoc ⟩
+        Z.action ∘ T₁ Z.action ∘ T₁ (T₁ [ ∣f∣ , ∣g∣ ])
+          ≈⟨ ≈.sym (∘-resp-≈ ≈.refl T₁-pres-∘) ⟩
+        Z.action ∘ T₁ (Z.action ∘ T₁ [ ∣f∣ , ∣g∣ ])
+          ∎
+
   -- (weak) eta rule for sum types
-  η̃₊ :  id∼ {X +̃ Y} ≈̃ [ ĩ₁ , ĩ₂ ]∼
+  η̃₊ : id∼ {X +̃ Y} ≈̃ [ ĩ₁ , ĩ₂ ]∼
   η̃₊ = let open 𝒞.HomReasoning in begin
     𝒞.id {T₀ (∣X∣ + ∣Y∣)}
       -- unit law of the monad (join ∘ T point ≈ id)
@@ -73,17 +162,15 @@ module _ {X Y : Algebra} where
     join _ ∘ T₁ [ point _ ∘ i₁ , point _ ∘ i₂ ]
       ∎
 
--- permutation conversions
-module _ {Z Z' : Algebra} (h⇒ : Algebra⇒ Z Z') where
 
-  open Algebra⇒ h⇒ renaming (arr to ∣h∣ ; commute to ∣h∣-hom)
+-- permutation conversions
+module _ {Z Z' : Algebra} (h : Z ⇒̃ Z') (∣h∣-hom : isHom h) where
 
   private
     module Z = Algebra Z
     module Z' = Algebra Z'
     ∣Z∣ = Z.A ; ∣Z'∣ = Z'.A
-    h : Z ⇒̃ Z'
-    h = plain ∣h∣
+    ∣h∣ = h .arr
 
   -- permutation conversions for the empty type
   π̃₀ᴱ : h ∘̃ ¡̃ {Z} ≈̃ ¡̃ {Z'}
@@ -108,7 +195,6 @@ module _ {Z Z' : Algebra} (h⇒ : Algebra⇒ Z Z') where
       module X = Algebra X ; ∣X∣ = X.A
       module Y = Algebra Y ; ∣Y∣ = Y.A
       ∣f∣ = f .arr  ; ∣g∣ = g .arr
-
 
     ∘̃-distribˡ-[]∼ : h ∘̃ [ f , g ]∼ ≈̃ [ h ∘̃ f , h ∘̃ g ]∼
     ∘̃-distribˡ-[]∼ = let open 𝒞.HomReasoning in begin

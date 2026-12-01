@@ -1,3 +1,5 @@
+{-# OPTIONS --safe --without-K #-}
+
 open import Algebra.Lib
 
 module Algebra.Cartesian {𝒞 : Category} (T : Monad 𝒞) (cartesian : Cartesian 𝒞) where
@@ -89,12 +91,26 @@ module _ (X Y : Algebra) where
         ∎
     }
 
+module _ {X Y : Algebra} where
+
+  π̃₁ : X ×̃ Y ⇒̃ X
+  π̃₁ = plain π₁
+
+  π̃₂ : X ×̃ Y ⇒̃ Y
+  π̃₂ = plain π₂
+
+  π̃₁-isHom : isHom {X ×̃ Y} {X} π̃₁
+  π̃₁-isHom = project₁
+
+  π̃₂-isHom : isHom {X ×̃ Y} {Y} π̃₂
+  π̃₂-isHom = project₂
+
 products∼ : BinaryProducts 𝒞̃
 products∼ = record
   { product = λ {X} {Y} → record
     { A×B      = X ×̃ Y
-    ; π₁       = plain π₁
-    ; π₂       = plain π₂
+    ; π₁       = π̃₁
+    ; π₂       = π̃₂
     ; ⟨_,_⟩    = λ f g → plain ⟨ f .arr , g .arr ⟩
     ; project₁ = project₁
     ; project₂ = project₂

@@ -1,3 +1,5 @@
+{-# OPTIONS --safe --without-K #-}
+
 open import Algebra.Lib
 
 module Algebra.Category {𝒞 : Category} (T : Monad 𝒞) where
@@ -93,5 +95,27 @@ module 𝒞̃ = Category 𝒞̃
   }
 
 module 𝒥 = Functor 𝒥
-join  = T.μ.η
-point = T.η.η
+
+join       = T.μ.η
+join-nat   = T.μ.commute
+join-nat˘  = T.μ.sym-commute
+
+point      = T.η.η
+point-nat  = T.η.commute
+point-nat˘ = T.η.sym-commute
+
+-- permutation conversions
+module _ {Z Z' : Algebra} where
+
+  private
+    module Z = Algebra Z
+    module Z' = Algebra Z'
+    ∣Z∣ = Z.A ; ∣Z'∣ = Z'.A
+
+  isHom : (h : Z ⇒̃ Z') → Set
+  isHom h = h .arr ∘ Z.action ≈ Z'.action ∘ T₁ (h .arr)
+
+  private
+    -- sanity check
+    packHom : (h : Z ⇒̃ Z') → isHom h → Algebra⇒ Z Z'
+    packHom h commute = record { arr = h .arr ; commute = commute }

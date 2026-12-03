@@ -24,7 +24,7 @@ private
     w w' w'' v v' v''     : W
     𝒫 𝒫' 𝒬 𝒬' ℛ ℛ' ℛ'' : Psh
 
-record CoverSystem : Set₁ where
+record KleisliTriple : Set₁ where
   field
     -- components
     T₀     : Psh → Psh
@@ -54,10 +54,9 @@ record CoverSystem : Set₁ where
   join[_] : ∀ 𝒫 → T₀ (T₀ 𝒫) →̇ T₀ 𝒫
   join[ 𝒫 ] = join
 
-module CoverSystemProperties (CS : CoverSystem) where
+module KleisliTripleProperties (CS : KleisliTriple) where
 
-  open CoverSystem CS
-
+  open KleisliTriple CS public
 
   T₁-pres-≈ : {f f' : 𝒫 →̇ 𝒬} → f ≈̇ f' → T₁ f ≈̇ T₁ f'
   T₁-pres-≈ f≈f' = trans-pres-≈ (∘'-pres-≈̇-right iden f≈f')
@@ -97,8 +96,6 @@ module CoverSystemProperties (CS : CoverSystem) where
       ≈⟨ trans-pres-≈ (∘'-pres-≈̇-left (trans-unit-left g) f) ⟩
     trans (g ∘' f)
       ∎
-
-
 
   point-natural : (f : 𝒫 →̇ 𝒬) → point[ 𝒬 ] ∘' f ≈̇ T₁ f ∘' point[ 𝒫 ]
   point-natural {𝒫} {𝒬} f = let open EqReasoning (→̇-setoid _ _) in begin

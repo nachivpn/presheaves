@@ -31,7 +31,7 @@ record IntStr : Set₁ where
     ℝ  : {w : W} → ℙ w → Set
     𝕟  : {w : W} (p : ℙ w) → ℝ p → W  
 
-module _ (ℐ : IntStr) where
+module FreeMonad (ℐ : IntStr) where
 
   open IntStr ℐ
 
@@ -41,8 +41,8 @@ module _ (ℐ : IntStr) where
 
   data _T-≋_ {𝒫 : Psh} {w : W} : (x y : T-Fam 𝒫 w) → Set where
     return : {x y : 𝒫 ₀ w} → x ≋[ 𝒫 ] y → return x T-≋ return y
-    branch : {p : ℙ w} {f f' : (r : ℝ p) → T-Fam 𝒫 (𝕟 p r)}
-           → (∀ (r : ℝ p) → f r T-≋ f' r)
+    branch : (p : ℙ w) {f f' : (r : ℝ p) → T-Fam 𝒫 (𝕟 p r)}
+           → ((r : ℝ p) → f r T-≋ f' r)
            → branch p f T-≋ branch p f'
 
   T-≋[]-syn : (𝒫 : Psh) → (x y : T-Fam 𝒫 w) → Set
@@ -53,17 +53,17 @@ module _ (ℐ : IntStr) where
   module _ {𝒫 : Psh}  where
     T-≋-refl : {w : W} (x : T-Fam 𝒫 w) → x T-≋ x
     T-≋-refl (return x)   = return ≋[ 𝒫 ]-refl
-    T-≋-refl (branch p f) = branch (T-≋-refl ∘ f)
+    T-≋-refl (branch p f) = branch p (T-≋-refl ∘ f)
 
     T-≋-sym : {w : W} {x y : T-Fam 𝒫 w}
       → x T-≋ y → y T-≋ x
-    T-≋-sym (return x) = return (≋[ 𝒫 ]-sym x)
-    T-≋-sym (branch f≋f') = branch (T-≋-sym ∘ f≋f')
+    T-≋-sym (return x)      = return (≋[ 𝒫 ]-sym x)
+    T-≋-sym (branch p f≋f') = branch p (T-≋-sym ∘ f≋f')
 
     T-≋-trans : {w : W} {x y z : T-Fam 𝒫 w}
       → x T-≋ y → y T-≋ z → x T-≋ z
     T-≋-trans (return x) (return x') = return (≋[ 𝒫 ]-trans x x')
-    T-≋-trans (branch f≋f') (branch f≋f'') = branch λ r → T-≋-trans (f≋f' r) (f≋f'' r)
+    T-≋-trans (branch p f≋f') (branch .p f≋f'') = branch p λ r → T-≋-trans (f≋f' r) (f≋f'' r)
     
   T₀ : Psh → Psh
   T₀ 𝒫 = record
@@ -90,7 +90,7 @@ module _ (ℐ : IntStr) where
     → Pres-≋ 𝒫 (T₀ 𝒬) f
     → Pres-≋ (T₀ 𝒫) (T₀ 𝒬) (trans-fun f)
   trans-fun-pres-≋ f-pres-≋ (return x≋y) = f-pres-≋ x≋y
-  trans-fun-pres-≋ f-pres-≋ (branch h)   = branch (trans-fun-pres-≋ f-pres-≋ ∘ h)
+  trans-fun-pres-≋ f-pres-≋ (branch p h) = branch p (trans-fun-pres-≋ f-pres-≋ ∘ h)
   
   trans : 𝒫 →̇ T₀ 𝒬 → T₀ 𝒫 →̇ T₀ 𝒬
   trans f = record
@@ -104,7 +104,7 @@ module _ (ℐ : IntStr) where
     trans-pres-≈' : {w : W} (m : T-Fam 𝒫 w)
       → trans-fun (f .apply) m T-≋[ 𝒬 ] trans-fun (f' .apply) m
     trans-pres-≈' (return x)   = apply-≈̇ f≈f' x
-    trans-pres-≈' (branch p h) = branch (trans-pres-≈' ∘ h)
+    trans-pres-≈' (branch p h) = branch p (trans-pres-≈' ∘ h)
 
   trans-assoc : {𝒫 𝒬 ℛ : Psh} (f : 𝒬 →̇ T₀ ℛ) (g : 𝒫 →̇ T₀ 𝒬)
     → trans (trans f ∘' g) ≈̇ trans f ∘' trans g
@@ -113,7 +113,7 @@ module _ (ℐ : IntStr) where
     trans-assoc' : {w : W} (m : T-Fam 𝒫 w)
       → trans (trans f ∘' g) .apply m T-≋[ ℛ ] (trans f ∘' trans g) .apply m
     trans-assoc' (return x)   = T-≋-refl _
-    trans-assoc' (branch p h) = branch (trans-assoc' ∘ h)
+    trans-assoc' (branch p h) = branch p (trans-assoc' ∘ h)
 
   trans-unit-right : trans {𝒫} iden ≈̇ id'
   trans-unit-right = proof-≈̇ trans-unit-right'
@@ -121,15 +121,15 @@ module _ (ℐ : IntStr) where
     trans-unit-right' : {w : W} (m : T₀ 𝒫 ₀ w)
       → (trans iden) .apply m T-≋[ 𝒫 ] m
     trans-unit-right' (return x)   = T-≋-refl _
-    trans-unit-right' (branch p h) = branch (trans-unit-right' ∘ h)
+    trans-unit-right' (branch p h) = branch p (trans-unit-right' ∘ h)
 
   trans-unit-left : (f : 𝒫 →̇ T₀ 𝒬) → trans f ∘' iden ≈̇ f
   trans-unit-left f = proof-≈̇ (λ p → T-≋-refl (f .apply p))
 
   open import Family.Monad W
   
-  IntCS : CoverSystem
-  IntCS = record
+  kleisliTriple : KleisliTriple
+  kleisliTriple = record
     { T₀               = T₀
     ; iden             = iden
     ; trans            = trans

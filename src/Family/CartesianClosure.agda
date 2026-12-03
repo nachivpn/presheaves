@@ -244,10 +244,10 @@ opaque
   lam'-pres-≈̇ : t ≈̇ t' → lam' t ≈̇ lam' t'
   lam'-pres-≈̇ {_𝒬} {ℛ} {𝒫} t≈̇t' = proof-≈̇ (λ r → proof (λ p → apply-≈̇ t≈̇t' (elem (r , p))))
 
-  →'-beta : ∀ (t : ℛ ×' 𝒫 →̇ 𝒬) (u : ℛ →̇ 𝒫) → app' (lam' t) u ≈̇ t [ pair' id' u ]'
+  →'-beta : ∀ (t : ℛ ×' 𝒫 →̇ 𝒬) (u : ℛ →̇ 𝒫) → app' (lam' t) u ≈̇ t ∘' pair' id' u
   →'-beta {ℛ} {𝒫} t u = proof-≈̇ λ r → t .apply-≋ (proof (≋[ ℛ ]-refl , ≋[ 𝒫 ]-refl))
 
-  →'-eta : ∀ (t : ℛ →̇ 𝒫 →' 𝒬) → t ≈̇ lam' {𝒬 = 𝒬} (app' (t [ π₁'[ 𝒫 ] ]') π₂'[ ℛ ])
+  →'-eta : ∀ (t : ℛ →̇ 𝒫 →' 𝒬) → t ≈̇ lam' {𝒬 = 𝒬} (app' (t ∘' π₁'[ 𝒫 ]) π₂'[ ℛ ])
   →'-eta {ℛ} {𝒫} {𝒬} t = proof-≈̇ λ r → proof (λ p → ≋[ 𝒬 ]-refl)
 
 

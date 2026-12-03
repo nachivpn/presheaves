@@ -178,8 +178,6 @@ _∘'_ {𝒬} {ℛ} {𝒫} ψ φ = record
       ∘'-fun-pres-≋ : Pres-≋ 𝒫 ℛ (λ p → ψ .apply (φ .apply p))
       ∘'-fun-pres-≋ p≋p' = ψ .apply-≋ (φ .apply-≋ p≋p')
 
-_[_]' = _∘'_
-
 opaque
   ∘'-pres-≈̇ : ψ ≈̇ ψ' → φ ≈̇ φ' → ψ ∘' φ ≈̇ ψ' ∘' φ'
   ∘'-pres-≈̇ {ψ = ψ} {ψ' = ψ'} ψ≈̇ψ' φ≈̇φ' = proof-≈̇ (λ p → apply-≈̇' ψ≈̇ψ' (apply-≈̇ φ≈̇φ' p))

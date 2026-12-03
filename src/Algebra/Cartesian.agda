@@ -2,7 +2,7 @@
 
 open import Algebra.Lib
 
-module Algebra.Cartesian {𝒞 : Category} (T : Monad 𝒞) (cartesian : Cartesian 𝒞) where
+module Algebra.Cartesian {ℓ} {𝒞 : LCategory ℓ} (T : Monad 𝒞) (cartesian : Cartesian 𝒞) where
 
 open import Algebra.Category T
 open 𝒞

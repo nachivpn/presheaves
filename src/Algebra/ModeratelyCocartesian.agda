@@ -2,7 +2,7 @@
 
 open import Algebra.Lib
 
-module Algebra.ModeratelyCocartesian {𝒞 : Category} (T : Monad 𝒞) (cocartesian : Cocartesian 𝒞)  where
+module Algebra.ModeratelyCocartesian {ℓ} {𝒞 : LCategory ℓ} (T : Monad 𝒞) (cocartesian : Cocartesian 𝒞)  where
 
 open import Algebra.Category T
 

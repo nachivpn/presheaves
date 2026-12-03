@@ -7,28 +7,40 @@ import Algebra.Category as AlgCat
 import Algebra.Cartesian as AlgCart
 import Algebra.ModeratelyCocartesian as AlgCocart
 
-
-record STPCModel : Set₁ where
+record StrongSTPCModel ℓ : Set (suc ℓ) where
   field
-    𝒞             : Category
+    𝒞             : LCategory ℓ
+    𝒞-cartesian   : Cartesian 𝒞
+    𝒞-cocartesian : Cocartesian 𝒞
+
+  module 𝒞 = Category 𝒞
+  open 𝒞 renaming (assoc to ∘-assoc ; sym-assoc to ∘-assoc˘ ; _≈_ to _≋_ ; _⇒_ to _∼>_) public
+  open Equiv renaming (refl to ≋-refl ; sym to ≋-sym ; trans to ≋-trans) public
+
+  field
+    Vι : Atom → Obj
+
+record STPCModel ℓ : Set (suc ℓ) where
+  field
+    𝒞             : LCategory ℓ
     𝒞-cartesian   : Cartesian 𝒞
 
   module 𝒞 = Category 𝒞
   open 𝒞 renaming (assoc to ∘-assoc ; sym-assoc to ∘-assoc˘ ; _≈_ to _≈'_ ; _⇒_ to _⇒'_) public
   open Equiv renaming (refl to ≈'-refl ; sym to ≈'-sym ; trans to ≈'-trans) public
-  
+
   open Cartesian 𝒞-cartesian
     renaming (⊤ to 𝟙' ; _×_ to _×'_ ; unique to ×'-unique ; project₁ to red-×1' ; project₂ to red-×2')
     using (! ; !-unique ; ⟨_,_⟩ ; π₁ ; π₂ ; ⟨⟩-cong₂ ; ∘-distribʳ-⟨⟩) public
-    
+
   field
     𝟘' : Obj
     ¡  : {X : Obj} → 𝟘' ⇒' X
-    
+
     _＋'_  : Obj → Obj → Obj
     i₁     : {X Y : Obj} → X ⇒' X ＋' Y
     i₂     : {X Y : Obj} → Y ⇒' X ＋' Y
-    [_,_]  : {X Y Z : Obj} → X ⇒' Z → Y ⇒' Z → X ＋' Y ⇒' Z 
+    [_,_]  : {X Y Z : Obj} → X ⇒' Z → Y ⇒' Z → X ＋' Y ⇒' Z
 
     []-cong₂ : {X Y Z : Obj} {f f' : X ⇒' Z} {g g' : Y ⇒' Z }
       → f ≈' f' → g ≈' g' → [ f , g ] ≈' [ f' , g' ]
@@ -61,33 +73,33 @@ record STPCModel : Set₁ where
     per-＋-＋′  : {X Y Z₁ Z₂ Z' : Obj}
       → {f : X ⇒' Z₁ ＋' Z₂} {g : Y ⇒' Z₁ ＋' Z₂} {f' : Z₁ ⇒' Z'} {g' : Z₂ ⇒' Z'}
       → [ f' , g' ] ∘ [ f , g ] ≈' [ [ f' , g' ] ∘ f , [ f' , g' ] ∘ g ]
-      
-      
+
+
   field
       Vι : Atom → Obj
-      
-record CategoricalCoverModel : Set₁ where
+
+-- "Categorical Cover Model"
+record MonadAlgebraModel ℓ : Set (suc ℓ) where
 
     field
-      𝒞            : Category
+      𝒞            : LCategory ℓ
       T            : Monad 𝒞
       cartesian    : Cartesian 𝒞
       cocartesian  : Cocartesian 𝒞
 
-
     open AlgCat T
-  
+
     field
       Vι : Atom → Algebra
 
-module _ (ℳ : CategoricalCoverModel) where
+module _ {ℓ} (ℳ : MonadAlgebraModel ℓ) where
 
-    open CategoricalCoverModel ℳ
+    open MonadAlgebraModel ℳ
     open AlgCat T
     open AlgCart T cartesian
     open AlgCocart T cocartesian
-    
-    ℳ∼ : STPCModel
+
+    ℳ∼ : STPCModel ℓ
     ℳ∼ = record
       { 𝒞           = 𝒞̃
       ; 𝒞-cartesian = cartesian∼
@@ -103,7 +115,7 @@ module _ (ℳ : CategoricalCoverModel) where
       ; [_,_]       = [_,_]∼
       ; []-cong₂    = λ {X} {Y} {Z} f≈f' g≈g'
         → []∼-cong₂ {X} {Y} {Z} f≈f' g≈g'
-        
+
       -- equations of 𝟘
       ; exp-𝟘′      = η̃₀
       ; per-𝟘-𝟘′    = λ {Z} → π̃₀ᴱ {⊥̃} {Z} ¡̃ (¡̃-isHom {Z})
@@ -113,7 +125,7 @@ module _ (ℳ : CategoricalCoverModel) where
         → π̃₀ᴱ {X ×̃ Y} {Y} π̃₂ (π̃₂-isHom {X} {Y})
       ; per-𝟘-＋′   = λ {X} {Y} {Z} {f} {g}
         → π̃₀ᴱ {X +̃ Y} {Z} [ f , g ]∼ [ f , g ]∼-isHom
-        
+
       -- equations of ＋
       ; exp-＋′     = λ {X} {Y}
         → η̃₊ {X} {Y}
@@ -129,8 +141,7 @@ module _ (ℳ : CategoricalCoverModel) where
         → π̃₊ᴱ {Z₁ ×̃ Z₂} {Z₂} π̃₂ (π̃₂-isHom {Z₁} {Z₂}) f g
       ; per-＋-＋′  = λ {X} {Y} {Z₁} {Z₂} {Z'} {f} {g} {f'} {g'}
         → π̃₊ᴱ {Z₁ +̃ Z₂} {Z'} [ f' , g' ]∼ [ f' , g' ]∼-isHom f g
-        
+
       -- valuation
       ; Vι          = Vι
       }
-

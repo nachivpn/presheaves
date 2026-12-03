@@ -2,7 +2,7 @@
 
 open import Algebra.Lib
 
-module Algebra.Category {𝒞 : Category} (T : Monad 𝒞) where
+module Algebra.Category {ℓ} {𝒞 : LCategory ℓ} (T : Monad 𝒞) where
 
 open import Categories.Category.Construction.EilenbergMoore T
   -- obs. Module⇒ defines a module/algbera homomorphism
@@ -49,7 +49,7 @@ open _⇒̃_
 _≈̃_ : {X Y : Algebra} → (f g : X ⇒̃ Y) → Set
 f ≈̃ g  = arr f 𝒞.≈ arr g
 
-𝒞̃ : Category
+𝒞̃ : LCategory ℓ
 𝒞̃ = record
   { Obj       = Algebra
   ; _⇒_       = _⇒̃_

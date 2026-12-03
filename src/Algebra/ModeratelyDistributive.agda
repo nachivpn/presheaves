@@ -3,7 +3,7 @@ open import Algebra.Lib
 open import Categories.Category.Monoidal.Core
 open import Categories.Category.Cartesian.Monoidal
 
-module Algebra.ModeratelyDistributive {𝒞 : Category} (T : Monad 𝒞)
+module Algebra.ModeratelyDistributive {ℓ} {𝒞 : LCategory ℓ} (T : Monad 𝒞)
   (distributive : Distributive 𝒞)
   (let open Distributive distributive)
   (let open CartesianMonoidal cartesian using (monoidal))
@@ -41,12 +41,7 @@ module Distr (G X Y : Algebra) where
     [_,_]ᵈ∼ : G ×̃ X ⇒̃ Z → G ×̃ Y ⇒̃ Z → G ×̃ (X +̃ Y) ⇒̃ Z
     [ f , g ]ᵈ∼ = [ f , g ]∼ ∘̃ ×̃-distr-+̃
 
-module _ {G X Y Z Z' : Algebra} (h⇒ : Algebra⇒ Z Z') where
-  open Algebra⇒ h⇒ renaming (arr to ∣h∣ ; commute to ∣h∣-hom)
-
-  private
-    h : Z ⇒̃ Z'
-    h = plain ∣h∣
+module _ {G X Y Z Z' : Algebra} (h : Z ⇒̃ Z') (∣h∣-hom : isHom h) where
 
   open Distr G X Y
 
@@ -57,7 +52,7 @@ module _ {G X Y Z Z' : Algebra} (h⇒ : Algebra⇒ Z Z') where
       ≈˘⟨ 𝒞̃.assoc {f = ×̃-distr-+̃}  {h = h}⟩
     (h ∘̃ [ f , g ]∼) ∘̃ ×̃-distr-+̃
       -- uses underlying (left) distributivity of ∘̃ over [_,_]∼
-      ≈⟨ 𝒞̃.∘-resp-≈ˡ {f = h ∘̃ [ f , g ]∼} {g = ×̃-distr-+̃} (∘̃-distribˡ-[]∼ h⇒ f g) ⟩
+      ≈⟨ 𝒞̃.∘-resp-≈ˡ {f = h ∘̃ [ f , g ]∼} {g = ×̃-distr-+̃} (∘̃-distribˡ-[]∼ h ∣h∣-hom f g) ⟩
     [ h ∘̃ f , h ∘̃ g ]∼ ∘̃ ×̃-distr-+̃
       ≡⟨⟩
     [ h ∘̃ f , h ∘̃ g ]ᵈ∼
